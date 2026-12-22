@@ -1,9 +1,7 @@
-version=4
+version=5
 date=22.12.2026
 fabric=fabric-loader-0.20.1-26.4.1
-change=Сборка теперь обновляется сама: о новых версиях скажет игра
-change=Шейдер стал спокойнее, раньше был слишком ярким
-change=Графика по умолчанию снова на Vulkan
-path=packs/sborka-4.zip
-size=36858
-sha512=5af31acda8742f0df91bcba376e458ed2431833415071376ff9fcf75834f465cde3792c30ea438dd2c7f3e84df8d2aa46a6dfa714d95993495bdeba1dfd63b18
+change=После обновления появится окно, которое скажет, когда можно запускать игру
+path=packs/sborka-5.zip
+size=36774
+sha512=77b120a0334745da2776e0a74f76ae400ee8babd78956b76bd465f62735ccfbfe06d1348754881f0515399690ca361627b47f717a37eebc60c9f2dc155bf8f32

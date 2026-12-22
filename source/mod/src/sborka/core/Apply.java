@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Stream;
 
 /** Runs after the game has closed. Either everything is applied or everything is put back. */
@@ -33,21 +34,26 @@ public final class Apply {
 
     public static void main(String[] args) throws Exception {
         Path dir = Path.of(args[0]);
-        var game = ProcessHandle.of(Long.parseLong(args[1]));
-        if (game.isPresent()) game.get().onExit().get(10, TimeUnit.MINUTES);
-        String result;
+        StatusWindow window = StatusWindow.open();
+        String result, message;
         try {
-            new Apply(dir).run();
+            var game = ProcessHandle.of(Long.parseLong(args[1]));
+            if (game.isPresent()) game.get().onExit().get(10, TimeUnit.MINUTES);
+            message = new Apply(dir).run();
             result = "ok";
         } catch (Exception e) {
             e.printStackTrace();
-            result = String.valueOf(e.getMessage());
+            result = e instanceof TimeoutException ? "игра так и не закрылась" : String.valueOf(e.getMessage());
+            message = "Причина: " + result + ".\n\nСборка осталась прежней, играть можно. Обновление предложу снова при запуске игры.";
         }
-        Files.writeString(dir.resolve("sborka/result.txt"), result);
+        Path file = dir.resolve("sborka/result.txt");
+        Files.writeString(file, result);
         System.out.println(result);
+        window.finish(result.equals("ok"), message, file);
     }
 
-    void run() throws IOException {
+    /** Returns the text for the player. */
+    String run() throws IOException {
         Path stage = home.resolve("update");
         byte[] zip = Files.readAllBytes(stage.resolve("new.zip"));
         Pack now = new Pack(Files.readAllBytes(home.resolve("installed.zip"))), next = new Pack(zip);
@@ -76,6 +82,8 @@ public final class Apply {
                 try { undo.pop().run(); } catch (IOException x) { x.printStackTrace(); }
             throw e;
         }
+        return "Сборка обновлена до версии " + next.info.version + "."
+                + (next.info.fabric.equals(now.info.fabric) ? "" : "\nВ лаунчере выбери версию " + next.info.fabric + ".");
     }
 
     private void setting(String path, byte[] data) throws IOException {

@@ -59,7 +59,7 @@ public final class Updater {
     public void applyAfterExit() throws IOException {
         Path bin = Path.of(System.getProperty("java.home"), "bin");
         Path java = Files.exists(bin.resolve("javaw.exe")) ? bin.resolve("javaw.exe") : bin.resolve(Files.exists(bin.resolve("java.exe")) ? "java.exe" : "java");
-        Process p = new ProcessBuilder(java.toString(), "-Xmx256m", "-cp", stage.resolve("apply.jar").toString(),
+        Process p = new ProcessBuilder(java.toString(), "-Xmx256m", "-Dapple.awt.application.name=Сборка", "-cp", stage.resolve("apply.jar").toString(),
                 "sborka.core.Apply", dir.toAbsolutePath().toString(), Long.toString(ProcessHandle.current().pid()))
                 .directory(home.toFile()).redirectErrorStream(true).redirectOutput(home.resolve("update.log").toFile()).start();
         p.getOutputStream().close();
@@ -70,8 +70,9 @@ public final class Updater {
         Path r = home.resolve("result.txt");
         if (!Files.exists(r)) return null;
         String s = Files.readString(r).trim();
-        Files.delete(r);
-        Apply.deleteTree(stage);
+        Files.delete(r); // also closes the "you can start the game" window
+        try { Apply.deleteTree(stage); }
+        catch (IOException e) { /* that window may still hold its file, the next update cleans up */ }
         return s;
     }
 }

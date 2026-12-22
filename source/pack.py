@@ -122,6 +122,10 @@ def build_pack(rel):
 
     pack = zipped(entries)
     path = f"packs/sborka-{rel['version']}.zip"
+    # friends compare version numbers, so a published version must never change
+    old = subprocess.run(["git", "-C", str(REPO), "show", f"origin/main:{path}"], capture_output=True)
+    if old.returncode == 0 and old.stdout != pack:
+        sys.exit(f"version {rel['version']} is already published and differs: raise the version in release.json")
     put(REPO / path, pack)
     put(REPO / "latest.txt", info + f"path={path}\nsize={len(pack)}\nsha512={hashlib.sha512(pack).hexdigest()}\n")
     print(f"pack version {rel['version']}: {len(pack) // 1024} KB, {len(rows)} downloads, {len(binds)} binds, {len(entries) - 6} settings files")

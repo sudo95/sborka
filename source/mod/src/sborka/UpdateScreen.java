@@ -38,7 +38,7 @@ public final class UpdateScreen extends Screen {
             case OFFER -> "Версия " + info.version + (info.date.isEmpty() ? "" : " от " + info.date) + "\n\n"
                     + info.changes.stream().map(c -> "• " + c).collect(Collectors.joining("\n"));
             case WORKING -> status;
-            case READY -> "Всё скачано.\n\nНажми кнопку: игра закроется и обновится сама.\nПодожди пару секунд и запусти её снова."
+            case READY -> "Всё скачано.\n\nНажми кнопку: игра закроется и обновится сама.\nКогда появится окно «Готово», запусти её снова."
                     + (info.fabric.equals("fabric-loader-0.20.1-26.4.1") ? "" : "\n\nВ лаунчере выбери версию " + info.fabric + ".");
             case FAILED -> "Обновить не получилось: " + status + ".\n\nПроверь интернет или включи VPN и попробуй ещё раз.\nСборка осталась прежней, играть можно.";
         };
