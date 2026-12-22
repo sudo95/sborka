@@ -89,9 +89,9 @@ def put(path, data):
 
 
 def build_pack(rel):
-    jar = build_mod.build(rel["repo"], REPO / f"mods/sborka-{build_mod.VERSION}.jar").read_bytes()
-    put(OUT / "sborka.jar", jar)
-    rows = downloads() + ["\t".join([f"mods/sborka-{build_mod.VERSION}.jar", f"gh:mods/sborka-{build_mod.VERSION}.jar",
+    jar = build_mod.build(rel["repo"], OUT / "sborka.jar").read_bytes()
+    put(REPO / f"mods/sborka-{build_mod.VERSION}.zip", jar)  # the mirror refuses to serve .jar
+    rows = downloads() + ["\t".join([f"mods/sborka-{build_mod.VERSION}.jar", f"gh:mods/sborka-{build_mod.VERSION}.zip",
                                      str(len(jar)), hashlib.sha512(jar).hexdigest()])]
     lines = (GAME / "options.txt").read_text(encoding="utf-8").splitlines()
     pairs = dict(l.split(":", 1) for l in lines if ":" in l)

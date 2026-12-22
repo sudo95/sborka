@@ -5,5 +5,5 @@ change=Сборка теперь обновляется сама: о новых 
 change=Шейдер стал спокойнее, раньше был слишком ярким
 change=Графика по умолчанию снова на Vulkan
 path=packs/sborka-4.zip
-size=36865
-sha512=00f9d79a8205dfa6f9a73cbff7c16ad8fd780e0de780b621aa5c1f1b51ba04a7df5778313dcdb8b77cc934b4c5416678847481adec31e1b4162222b7088ea59c
+size=36858
+sha512=5af31acda8742f0df91bcba376e458ed2431833415071376ff9fcf75834f465cde3792c30ea438dd2c7f3e84df8d2aa46a6dfa714d95993495bdeba1dfd63b18
