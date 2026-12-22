@@ -1,7 +1,8 @@
-version=5
+version=6
 date=22.12.2026
 fabric=fabric-loader-0.20.1-26.4.1
-change=После обновления появится окно, которое скажет, когда можно запускать игру
-path=packs/sborka-5.zip
-size=36774
-sha512=77b120a0334745da2776e0a74f76ae400ee8babd78956b76bd465f62735ccfbfe06d1348754881f0515399690ca361627b47f717a37eebc60c9f2dc155bf8f32
+change=Кнопка обновлений: стрелка рядом с кнопкой модов в главном меню и в меню Esc
+change=Если обновление отложить, на стрелке загорится жёлтая точка
+path=packs/sborka-6.zip
+size=36832
+sha512=f1d62cdc9c980e2f3d2c8bbc5a97c0a508e80251281e24585783908b89c8adc14301e0e37700a7d307b22fc183e4c9ff33bbd1298486ad406caeef7ba21722ee

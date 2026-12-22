@@ -20,11 +20,16 @@ public final class Updater {
 
     Path installedZip() { return home.resolve("installed.zip"); }
 
-    /** Null when this is not an installed pack or there is nothing newer. */
+    /** False when the mod was simply copied somewhere without the pack. */
+    public boolean active() { return Files.isRegularFile(installedZip()); }
+
+    public Pack.Info installed() throws IOException { return new Pack(Files.readAllBytes(installedZip())).info; }
+
+    /** Null when there is nothing newer. */
     public Pack.Info check() throws IOException {
-        if (!Files.isRegularFile(installedZip())) return null;
+        if (!active()) return null;
         Pack.Info latest = new Pack.Info(Pack.text(Net.own("latest.txt")));
-        return latest.version > new Pack(Files.readAllBytes(installedZip())).info.version ? latest : null;
+        return latest.version > installed().version ? latest : null;
     }
 
     public void prepare(Pack.Info latest, Path modJar, Consumer<String> status) throws IOException {

@@ -49,6 +49,8 @@ def build(repo, out, extra=()):
             z.writestr(i, data)
         add("fabric.mod.json", (HERE / "mod/fabric.mod.json").read_bytes())
         add("sborka.properties", f"repo={repo}\n")
+        for a in sorted(p for p in (HERE / "mod/assets").rglob("*") if p.is_file()):
+            add(a.relative_to(HERE / "mod").as_posix(), a.read_bytes())
         for c in sorted((work / "classes").rglob("*.class")):
             add(c.relative_to(work / "classes").as_posix(), c.read_bytes())
     return out

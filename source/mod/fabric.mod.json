@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "sborka",
-  "version": "1.1",
+  "version": "1.2",
   "name": "Обновления сборки",
-  "description": "При запуске игры проверяет, вышла ли новая версия сборки, и предлагает обновиться.",
+  "description": "При запуске игры проверяет, вышла ли новая версия сборки, и предлагает обновиться. Проверить можно и самому: кнопка со стрелкой в главном меню и в меню паузы.",
   "environment": "client",
   "license": "MIT",
   "entrypoints": { "client": ["sborka.SborkaMod"] },
-  "depends": { "fabricloader": ">=0.20.0", "minecraft": ">=26.4", "fabric-screen-api-v1": "*" }
+  "depends": { "fabricloader": ">=0.20.0", "minecraft": ">=26.4", "fabric-api": "*" }
 }
