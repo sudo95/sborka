@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
   "id": "sborka",
-  "version": "1.2",
+  "version": "1.3",
   "name": "Обновления сборки",
   "description": "При запуске игры проверяет, вышла ли новая версия сборки, и предлагает обновиться. Проверить можно и самому: кнопка со стрелкой в главном меню и в меню паузы.",
   "environment": "client",
   "license": "MIT",
   "entrypoints": { "client": ["sborka.SborkaMod"] },
+  "mixins": ["sborka.mixins.json"],
   "depends": { "fabricloader": ">=0.20.0", "minecraft": ">=26.4", "fabric-api": "*" }
 }

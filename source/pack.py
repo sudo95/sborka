@@ -4,7 +4,7 @@
 Version, list of changes, the GitHub repository and the server address are in release.json,
 which itself is never published.
 """
-import base64, datetime, hashlib, io, json, os, subprocess, sys, tarfile, urllib.request, zipfile
+import base64, datetime, hashlib, io, json, os, re, subprocess, sys, tarfile, urllib.request, zipfile
 from pathlib import Path
 
 import build_mod
@@ -19,6 +19,7 @@ MC, LOADER = "26.4.1", "0.20.1"
 FABRIC = f"fabric-loader-{LOADER}-{MC}"
 REL = json.loads((HERE / "release.json").read_text(encoding="utf-8"))
 SERVER = REL["server"]  # goes into the installers only, never to GitHub
+PICTURE, SEALED = HERE / "private/background.png", HERE / "mod/assets/sborka/menu.bin"  # the original is never published
 PRIVATE = [os.environ["USERNAME"], SERVER, "@gmail", "accesstoken"]
 UA = {"User-Agent": "modpack-builder/1.0", "Content-Type": "application/json"}
 
@@ -38,6 +39,12 @@ CONFIGS = [
     "xaero/world-map/client.cfg", "xaero/world-map/profiles/default.cfg",
 ]
 SHADER = ["BSL_v10.1.10.zip.txt"]
+# Switched while playing, not settings of the pack: friends keep getting the value published before.
+STATE = {
+    "xaero/minimap/profiles/default.cfg": ["display_minimap"],
+    "xaero/world-map/client.cfg": ["cave_mode_start_y"],
+    "sorted.json": ["searchScope"],
+}
 # From options.txt: all key binds, plus these. Sound, mouse, FOV, language, FPS limit stay the player's own.
 GRAPHICS = [
     "ao", "biomeBlendRadius", "chunkSectionFadeInTime", "cutoutLeaves", "entityDistanceScaling", "entityShadows",
@@ -66,6 +73,30 @@ def undated(data):
     """Without the "saved at" line, which changes on every launch."""
     days = tuple(f"#{d} ".encode() for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
     return b"\n".join(l for l in data.splitlines() if not l.startswith(days)) + b"\n"
+
+
+def published():
+    """Files of the version that friends have now."""
+    def show(path):
+        return subprocess.run(["git", "-C", str(REPO), "show", f"origin/main:{path}"], capture_output=True, check=True).stdout
+    path = re.search(r"^path=(\S+)", show("latest.txt").decode("utf-8"), re.M)[1]
+    with zipfile.ZipFile(io.BytesIO(show(path))) as z:
+        return {n: z.read(n) for n in z.namelist()}
+
+
+def steady(name, data, before):
+    """The settings file without what changes by itself while playing."""
+    if before is None:
+        return data
+    for key in STATE.get(name, []):
+        line = re.compile(rb'^[ \t]*"?' + key.encode() + rb'"?[ \t]*[=:].*$', re.M)
+        old, new = line.findall(before), line.findall(data)
+        if len(old) != 1 or len(new) != 1:
+            sys.exit(f"{name}: {key} not found once")
+        data = data.replace(new[0], old[0])
+    if name.endswith(".json") and json.loads(data) == json.loads(before):
+        return before  # only the order of lines differs
+    return data
 
 
 def downloads():
@@ -103,6 +134,7 @@ def build_pack(rel):
     entries = [("info.txt", info), ("files.tsv", "\n".join(rows) + "\n"), ("binds.txt", "\n".join(binds) + "\n"),
                ("graphics.txt", "\n".join(f"{k}:{pairs[k]}" for k in GRAPHICS) + "\n"),
                ("version.txt", pairs["version"]), ("fabric.json", fabric)]
+    last = published()
     for c in CONFIGS:
         data = (GAME / "config" / c).read_bytes()
         if c == "jade/jade.json":
@@ -111,7 +143,7 @@ def build_pack(rel):
             data = json.dumps(j, ensure_ascii=False, indent=2).encode("utf-8")
         if c.endswith(".properties"):
             data = undated(data)
-        entries.append(("overrides/config/" + c, data))
+        entries.append(("overrides/config/" + c, steady(c, data, last.get("overrides/config/" + c))))
     entries += [("overrides/shaderpacks/" + s, undated((GAME / "shaderpacks" / s).read_bytes())) for s in SHADER if (GAME / "shaderpacks" / s).exists()]
 
     # nothing personal may end up on GitHub
@@ -160,12 +192,39 @@ def build_mac(repo):
     print(f"{MAC.name}: {MAC.stat().st_size // 1024} KB")
 
 
+def seal_picture():
+    """Encrypts the menu picture again only when the picture or the server has changed."""
+    mark, now = HERE / "private/sealed.txt", hashlib.sha256(PICTURE.read_bytes() + SERVER.encode()).hexdigest()
+    if SEALED.exists() and mark.exists() and mark.read_text() == now:
+        return
+    subprocess.run([str(build_mod.BIN / "java.exe"), str(HERE / "Seal.java"), str(PICTURE), SERVER, str(SEALED)], check=True)
+    mark.write_text(now)
+    print("menu picture encrypted")
+
+
+def check_picture_hidden():
+    """The original picture must not be in the public folder, not even inside an archive."""
+    piece = PICTURE.read_bytes()[100_000:100_064]
+    for f in REPO.rglob("*"):
+        if not f.is_file() or ".git" in f.parts:
+            continue
+        parts = [f.read_bytes()]
+        if zipfile.is_zipfile(f):
+            with zipfile.ZipFile(f) as z:
+                parts += [z.read(n) for n in z.namelist()]
+        if any(piece in p for p in parts):
+            sys.exit(f"the original menu picture is inside {f}")
+
+
 def publish_sources():
     put(REPO / "README.md", (HERE / "README-github.md").read_bytes())
-    files = [HERE / n for n in ("pack.py", "build_mod.py", "nbt.py", "Installer.cs", "app.manifest", "README-github.md")]
+    files = [HERE / n for n in ("pack.py", "build_mod.py", "diffpack.py", "nbt.py", "Logo.java", "Seal.java", "Installer.cs", "app.manifest", "README-github.md")]
     files += [p for d in ("mac", "mod") for p in (HERE / d).rglob("*") if p.is_file()]
     for f in files:
         put(REPO / "source" / f.relative_to(HERE), f.read_bytes())
+    for f in list((REPO / "source").rglob("*")):  # this folder is only a copy: what is gone here goes there too
+        if f.is_file() and HERE / f.relative_to(REPO / "source") not in files:
+            f.unlink()
     for f in REPO.rglob("*"):
         if f.is_file() and ".git" not in f.parts and any(w.lower().encode() in f.read_bytes().lower() for w in (os.environ["USERNAME"], SERVER)):
             sys.exit(f"personal data found in {f}")
@@ -173,6 +232,7 @@ def publish_sources():
 
 def main():
     rel = REL
+    seal_picture()
     OUT.mkdir(exist_ok=True)
     pack = build_pack(rel)
     put(OUT / "pack.zip", pack)
@@ -182,6 +242,7 @@ def main():
     build_exe()
     build_mac(rel["repo"])
     publish_sources()
+    check_picture_hidden()
 
 
 if __name__ == "__main__":

@@ -48,6 +48,7 @@ def build(repo, out, extra=()):
             i.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(i, data)
         add("fabric.mod.json", (HERE / "mod/fabric.mod.json").read_bytes())
+        add("sborka.mixins.json", (HERE / "mod/sborka.mixins.json").read_bytes())
         add("sborka.properties", f"repo={repo}\n")
         for a in sorted(p for p in (HERE / "mod/assets").rglob("*") if p.is_file()):
             add(a.relative_to(HERE / "mod").as_posix(), a.read_bytes())

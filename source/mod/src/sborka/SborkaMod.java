@@ -29,6 +29,7 @@ public final class SborkaMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        background(Background::open);
         background(() -> {
             try { last = UPDATER.lastResult(); } catch (IOException e) { LOG.warn("Не прочитан итог обновления", e); }
             checkQuietly();
@@ -37,8 +38,10 @@ public final class SborkaMod implements ClientModInitializer {
         Identifier late = Identifier.fromNamespaceAndPath("sborka", "late"); // after Mod Menu has placed its button
         ScreenEvents.AFTER_INIT.addPhaseOrdering(Event.DEFAULT_PHASE, late);
         ScreenEvents.AFTER_INIT.register(late, (client, screen, w, h) -> {
-            if (!(screen instanceof TitleScreen || screen instanceof PauseScreen) || !UPDATER.active()) return;
-            MenuButton.add(screen);
+            if (!(screen instanceof TitleScreen || screen instanceof PauseScreen)) return;
+            if (UPDATER.active()) MenuButton.add(screen);
+            if (screen instanceof TitleScreen title) TitleLayout.apply(title);
+            if (!UPDATER.active()) return;
             if (screen instanceof TitleScreen title) ScreenEvents.afterTick(title).register(s -> onTitle(client, title));
             if (checked != 0 && System.currentTimeMillis() - checked > RECHECK) background(SborkaMod::checkQuietly);
         });
