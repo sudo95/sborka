@@ -28,7 +28,7 @@ final class MenuButton {
         int shift = Math.abs(left + right - screen.width) <= 2 ? (SIZE + GAP) / 2 : 0; // keep a centred row centred
         for (AbstractWidget w : row) w.setX(w.getX() - shift);
 
-        SpriteIconButton usual = button(screen, "updates", "Обновления сборки");
+        SpriteIconButton usual = button(screen, "updates", "Настройки и обновления сборки");
         SpriteIconButton ready = button(screen, "update_ready", "Вышло обновление сборки");
         for (SpriteIconButton b : List.of(usual, ready)) {
             b.setX(right + GAP - shift);
@@ -45,7 +45,7 @@ final class MenuButton {
     }
 
     private static SpriteIconButton button(Screen screen, String sprite, String text) {
-        return SpriteIconButton.builder(Component.literal(text), b -> Minecraft.getInstance().gui.setScreen(new UpdateScreen(screen)), SpriteIconButton.DisplayState.ICON_ONLY)
+        return SpriteIconButton.builder(Component.literal(text), b -> Minecraft.getInstance().gui.setScreen(new PackScreen(screen)), SpriteIconButton.DisplayState.ICON_ONLY)
                 .sprite(Identifier.fromNamespaceAndPath("sborka", sprite), 16, 16).withTootip().width(SIZE).build();
     }
 }

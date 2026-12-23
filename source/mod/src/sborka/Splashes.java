@@ -16,7 +16,7 @@ public final class Splashes {
     /** Null when it is the game's turn. */
     public static SplashRenderer pick() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (random.nextBoolean()) return null;
+        if (!Settings.phrases || random.nextBoolean()) return null;
         var file = Minecraft.getInstance().getResourceManager().getResource(FILE);
         if (file.isEmpty()) return null;
         try (BufferedReader in = file.get().openAsReader()) {

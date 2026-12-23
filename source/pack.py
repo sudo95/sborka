@@ -100,7 +100,7 @@ def steady(name, data, before):
 
 
 def downloads():
-    files = [f for d in ("mods", "shaderpacks") for f in sorted((GAME / d).iterdir())
+    files = [f for d in ("mods", "shaderpacks", "resourcepacks") for f in sorted((GAME / d).iterdir())
              if f.suffix in (".jar", ".zip") and not f.name.startswith("sborka-")]
     hashes = {hashlib.sha512(f.read_bytes()).hexdigest(): f for f in files}
     known = json.loads(get("https://api.modrinth.com/v2/version_files",

@@ -29,6 +29,7 @@ public final class SborkaMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Settings.load();
         background(Background::open);
         background(() -> {
             try { last = UPDATER.lastResult(); } catch (IOException e) { LOG.warn("Не прочитан итог обновления", e); }

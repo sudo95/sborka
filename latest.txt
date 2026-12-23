@@ -1,9 +1,9 @@
-version=7
+version=8
 date=23.12.2026
 fabric=fabric-loader-0.20.1-26.4.1
-change=Новое главное меню: надпись «Суета», свой фон и свои фразы
-change=Руды светятся рядом с факелами и другим светом
-change=В пещерах стало светлее, день остался таким же спокойным
-path=packs/sborka-7.zip
-size=36947
-sha512=d6baa659d18b28da3c1705dfd4e121dd123e0c239efad38a8957eda5fa52452384d8828e8540eebfbb70f472818d6b6549714846ef071944168160a943bd5f0c
+change=Животные, жители и мобы двигаются живее: Fresh Animations
+change=Настройки сборки: стрелка рядом с кнопкой модов
+change=Там можно выключить анимации, если игра тормозит, а ещё фон меню и наши фразы
+path=packs/sborka-8.zip
+size=37355
+sha512=42f0131623492dbbcb4b58bbae750cadcc0ab838d6a97ac16edecf89cf722b20c94b1d2ce0e09bfa7b0a8e64888b3aa76b40a28e09ed87ed4fcd40ebd90fd43b

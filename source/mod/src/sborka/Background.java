@@ -71,11 +71,14 @@ public final class Background {
     /** For the first main menu: by then the picture has normally been open for a long time. */
     static boolean present() {
         try { READY.await(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-        return png != null;
+        return png != null && Settings.picture;
     }
 
+    /** Whether this player has the picture at all. */
+    static boolean opened() { return png != null; }
+
     public static boolean draw(GuiGraphicsExtractor graphics, int width, int height) {
-        if (png == null) return false;
+        if (png == null || !Settings.picture) return false;
         if (!registered) {
             registered = true;
             Minecraft.getInstance().getTextureManager().registerProvider(PICTURE, new TextureProvider2d() {
