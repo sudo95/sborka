@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "sueta_tela",
+  "version": "1.0",
+  "name": "Тела «Суета»",
+  "description": "Дополнение к Laid to Rest: тело хранит весь опыт и показывает его полоской, друзья берут вещи только по одной, перевод на русский.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["sborka.tela.Tela"], "client": ["sborka.tela.client.TelaClient"] },
+  "mixins": ["sueta_tela.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "laidtorest": "~1.2.1"
+  }
+}

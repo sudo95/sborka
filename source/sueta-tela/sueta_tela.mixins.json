@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "sborka.tela.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CorpseEntityMixin", "CorpseMenuAccessor", "CorpseMenuMixin", "CorpseRecordMixin", "CustodyContainerMixin", "DeathHistoryMixin",
+    "LaidToRestConfigMixin", "LivingEntityMixin", "RecoveryServiceMixin"],
+  "client": ["CorpseScreenMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

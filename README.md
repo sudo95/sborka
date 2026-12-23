@@ -7,11 +7,11 @@ Fabric, моды, анимации мобов и шейдер BSL: почти в
 
 - `latest.txt` — номер последней версии и что в ней нового
 - `packs/` — настройки, бинды и список модов каждой версии
-- `mods/` — мод, который показывает обновления (это обычный .jar, просто с расширением .zip)
-- `source/` — исходный код установщиков и этого мода
+- `mods/` — наши моды: один показывает обновления, другой дополняет Laid to Rest (это обычные .jar, просто с расширением .zip)
+- `source/` — исходный код установщиков и этих модов
 
 Сами моды здесь не хранятся, они скачиваются с [Modrinth](https://modrinth.com) и сверяются по контрольной сумме.
 Права на них принадлежат их авторам. Полный список с адресами загрузки есть в каждом архиве из `packs/`, в файле `files.tsv`.
 
-Отдельное спасибо: [Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) (FreshLX),
+Отдельное спасибо: [Laid to Rest](https://modrinth.com/mod/laid-to-rest) (LegendarySpy), [Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) (FreshLX),
 [Remove Reloading Screen](https://modrinth.com/mod/rrls) (dima_dencep), [BSL Shaders](https://modrinth.com/shader/bsl-shaders) (Capt Tatsu).

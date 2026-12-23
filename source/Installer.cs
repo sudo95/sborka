@@ -45,13 +45,17 @@ static class Pack
         using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
     }
 
-    // The update mod travels inside the installer too, so installing works even when GitHub is blocked
+    // The pack's own mods travel inside the installer too, so installing works even when GitHub is blocked
     public static bool Inside(PackFile f, string to)
     {
-        byte[] jar = Resource("sborka.jar");
-        if (jar.Length != f.Size || Sha512(new MemoryStream(jar)) != f.Sha512) return false;
-        File.WriteAllBytes(to, jar);
-        return true;
+        foreach (string name in new[] { "sborka.jar", "sueta-tela.jar" })
+        {
+            byte[] jar = Resource(name);
+            if (jar.Length != f.Size || Sha512(new MemoryStream(jar)) != f.Sha512) continue;
+            File.WriteAllBytes(to, jar);
+            return true;
+        }
+        return false;
     }
 
     public static string Embedded(string name) { return Utf8.GetString(Resource(name)); }

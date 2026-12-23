@@ -137,9 +137,11 @@ main() {
             printf ' — уже есть\n'
             continue
         fi
-        # the update mod travels inside this file too, so installing works even when GitHub is blocked
-        if perl "$WORK/setup.pl" check "$WORK/sborka.jar" "$size" "$sha"; then cp "$WORK/sborka.jar" "$TEMP/$name"; printf '\n'; continue; fi
         printf '\n'
+        # the pack's own mods travel inside this file too, so installing works even when GitHub is blocked
+        for own_jar in sborka.jar sueta-tela.jar; do
+            if perl "$WORK/setup.pl" check "$WORK/$own_jar" "$size" "$sha"; then cp "$WORK/$own_jar" "$TEMP/$name"; continue 2; fi
+        done
         ok=0
         for try in 1 2 3; do
             case "$url" in
