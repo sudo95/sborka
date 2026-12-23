@@ -1,9 +1,7 @@
-version=8
+version=9
 date=23.12.2026
 fabric=fabric-loader-0.20.1-26.4.1
-change=Животные, жители и мобы двигаются живее: Fresh Animations
-change=Настройки сборки: стрелка рядом с кнопкой модов
-change=Там можно выключить анимации, если игра тормозит, а ещё фон меню и наши фразы
-path=packs/sborka-8.zip
-size=37355
-sha512=42f0131623492dbbcb4b58bbae750cadcc0ab838d6a97ac16edecf89cf722b20c94b1d2ce0e09bfa7b0a8e64888b3aa76b40a28e09ed87ed4fcd40ebd90fd43b
+change=При смене ресурспаков и анимаций экран больше не закрывает красная загрузка: видно игру и только полоску
+path=packs/sborka-9.zip
+size=37387
+sha512=7b89db7b4c407a26372fa7afe2a259cc92527bce88da684469e160fc0c61fcf03c09333fe7eabb1caadba05ba0a9c227ab3ec934943de71926ca8b20573ca1d5
