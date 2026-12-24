@@ -1,6 +1,8 @@
 package sborka;
 
 import java.io.IOException;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
@@ -42,6 +44,11 @@ public final class PackScreen extends Screen {
         body.addChild(CycleButton.onOffBuilder(Settings.phrases)
                 .withTooltip(on -> Tooltip.create(Component.literal("Свои жёлтые надписи рядом с логотипом. Если выключить, останутся только обычные.")))
                 .create(0, 0, WIDTH, 20, Component.literal("Наши фразы"), (button, on) -> Settings.phrases = on));
+        for (var mod : FabricLoader.getInstance().getEntrypointContainers(ModScreen.KEY, ModScreen.class)) {
+            ModMetadata about = mod.getProvider().getMetadata();
+            body.addChild(Button.builder(Component.literal(about.getName() + "…"), b -> minecraft.gui.setScreen(mod.getEntrypoint().open(this)))
+                    .tooltip(Tooltip.create(Component.literal(about.getDescription()))).width(WIDTH).build());
+        }
         Pack.Info news = SborkaMod.available();
         body.addChild(Button.builder(Component.literal(news == null ? "Обновления сборки" : "Вышло обновление: версия " + news.version),
                 b -> minecraft.gui.setScreen(new UpdateScreen(this))).width(WIDTH).build());

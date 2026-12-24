@@ -4,15 +4,23 @@
 Version, list of changes, the GitHub repository and the server address are in release.json,
 which itself is never published.
 """
-import base64, datetime, hashlib, io, json, os, re, subprocess, sys, tarfile, urllib.request, zipfile
+import base64, datetime, hashlib, importlib.util, io, json, os, re, subprocess, sys, tarfile, urllib.request, zipfile
 from pathlib import Path
 
 import build_mod
 import nbt
 
 HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE / "sueta-tela"))
-import build as build_tela
+
+
+def builder(folder):
+    spec = importlib.util.spec_from_file_location("build_" + folder.replace("-", "_"), HERE / folder / "build.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_tela, build_zhitel = builder("sueta-tela"), builder("zhitel")
 
 GAME = Path(os.environ["APPDATA"]) / ".tlauncher/legacy/Minecraft/game"
 OUT, REPO = HERE / "build", HERE.parent / "github"
@@ -24,7 +32,9 @@ REL = json.loads((HERE / "release.json").read_text(encoding="utf-8"))
 SERVER = REL["server"]  # goes into the installers only, never to GitHub
 PICTURE, SEALED = HERE / "private/background.png", HERE / "mod/assets/sborka/menu.bin"  # the original is never published
 PRIVATE = [os.environ["USERNAME"], SERVER, "@gmail", "accesstoken"]
-OWN = ("sborka-", "sueta-tela-")  # our own mods: built from the sources here, served from the repository
+OWN = ("sborka-", "sueta-tela-", "zhitel-")  # our own mods: built from the sources here, served from the repository
+PERSONAL = ("truba-",)  # mods of this computer only, never a part of the pack
+FREE_KEYS = ("key_key.zhitel.", "key_key.truba.")  # never forced on friends: everyone picks such a key or leaves it empty
 UA = {"User-Agent": "modpack-builder/1.0", "Content-Type": "application/json"}
 
 # Only these settings files are shared. Deliberately left out: voxelsprout (install id),
@@ -105,7 +115,7 @@ def steady(name, data, before):
 
 def downloads():
     files = [f for d in ("mods", "shaderpacks", "resourcepacks") for f in sorted((GAME / d).iterdir())
-             if f.suffix in (".jar", ".zip") and not f.name.startswith(OWN)]
+             if f.suffix in (".jar", ".zip") and not f.name.startswith(OWN + PERSONAL)]
     hashes = {hashlib.sha512(f.read_bytes()).hexdigest(): f for f in files}
     known = json.loads(get("https://api.modrinth.com/v2/version_files",
                            json.dumps({"hashes": list(hashes), "algorithm": "sha512"}).encode()))
@@ -126,13 +136,14 @@ def put(path, data):
 def build_pack(rel):
     rows = downloads()
     for name, file in ((f"sborka-{build_mod.VERSION}", build_mod.build(rel["repo"], OUT / "sborka.jar")),
-                       (f"sueta-tela-{build_tela.VERSION}", build_tela.build(OUT / "sueta-tela.jar"))):
+                       (f"sueta-tela-{build_tela.VERSION}", build_tela.build(OUT / "sueta-tela.jar")),
+                       (f"zhitel-{build_zhitel.VERSION}", build_zhitel.build(OUT / "zhitel.jar"))):
         jar = file.read_bytes()
         put(REPO / f"mods/{name}.zip", jar)  # the mirror refuses to serve .jar
         rows.append("\t".join([f"mods/{name}.jar", f"gh:mods/{name}.zip", str(len(jar)), hashlib.sha512(jar).hexdigest()]))
     lines = (GAME / "options.txt").read_text(encoding="utf-8").splitlines()
     pairs = dict(l.split(":", 1) for l in lines if ":" in l)
-    binds = [l for l in lines if l.startswith("key_")] + ["narratorHotkey:" + pairs["narratorHotkey"]]
+    binds = [l for l in lines if l.startswith("key_") and not l.startswith(FREE_KEYS)] + ["narratorHotkey:" + pairs["narratorHotkey"]]
     fabric = get(f"https://meta.fabricmc.net/v2/versions/loader/{MC}/{LOADER}/profile/json")
     assert json.loads(fabric)["id"] == FABRIC
     info = f"version={rel['version']}\ndate={datetime.date.today():%d.%m.%Y}\nfabric={FABRIC}\n" + "".join(f"change={c}\n" for c in rel["changes"])
@@ -171,7 +182,7 @@ def build_pack(rel):
 
 
 def build_exe():
-    names = ["pack.zip", "server.txt", "repo.txt", "sborka.jar", "sueta-tela.jar"]
+    names = ["pack.zip", "server.txt", "repo.txt", "sborka.jar", "sueta-tela.jar", "zhitel.jar"]
     cmd = [str(CSC), "/nologo", "/target:winexe", "/optimize+", "/codepage:65001", f"/out:{EXE}",
            f"/win32manifest:{HERE / 'app.manifest'}",
            "/r:System.dll", "/r:System.Core.dll", "/r:System.Drawing.dll", "/r:System.Windows.Forms.dll",
@@ -188,7 +199,8 @@ def build_mac(repo):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
         for n, p in (("pack.zip", OUT / "pack.zip"), ("server.txt", OUT / "server.txt"),
-                     ("sborka.jar", OUT / "sborka.jar"), ("sueta-tela.jar", OUT / "sueta-tela.jar"), ("setup.pl", HERE / "mac/setup.pl")):
+                     ("sborka.jar", OUT / "sborka.jar"), ("sueta-tela.jar", OUT / "sueta-tela.jar"),
+                     ("zhitel.jar", OUT / "zhitel.jar"), ("setup.pl", HERE / "mac/setup.pl")):
             i = tarfile.TarInfo(n)
             i.size, i.mode = p.stat().st_size, 0o644
             t.addfile(i, io.BytesIO(p.read_bytes()))
@@ -225,7 +237,7 @@ def check_picture_hidden():
 def publish_sources():
     put(REPO / "README.md", (HERE / "README-github.md").read_bytes())
     files = [HERE / n for n in ("pack.py", "build_mod.py", "diffpack.py", "nbt.py", "Logo.java", "Seal.java", "Installer.cs", "app.manifest", "README-github.md")]
-    files += [p for d in ("mac", "mod", "sueta-tela") for p in (HERE / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    files += [p for d in ("mac", "mod", "sueta-tela", "zhitel") for p in (HERE / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     for f in files:
         put(REPO / "source" / f.relative_to(HERE), f.read_bytes())
     for f in list((REPO / "source").rglob("*")):  # this folder is only a copy: what is gone here goes there too
