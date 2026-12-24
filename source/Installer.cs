@@ -48,7 +48,7 @@ static class Pack
     // The pack's own mods travel inside the installer too, so installing works even when GitHub is blocked
     public static bool Inside(PackFile f, string to)
     {
-        foreach (string name in new[] { "sborka.jar", "sueta-tela.jar", "zhitel.jar" })
+        foreach (string name in new[] { "sborka.jar", "sueta-tela.jar", "zhitel.jar", "truba.jar" })
         {
             byte[] jar = Resource(name);
             if (jar.Length != f.Size || Sha512(new MemoryStream(jar)) != f.Sha512) continue;

@@ -139,7 +139,7 @@ main() {
         fi
         printf '\n'
         # the pack's own mods travel inside this file too, so installing works even when GitHub is blocked
-        for own_jar in sborka.jar sueta-tela.jar zhitel.jar; do
+        for own_jar in sborka.jar sueta-tela.jar zhitel.jar truba.jar; do
             if perl "$WORK/setup.pl" check "$WORK/$own_jar" "$size" "$sha"; then cp "$WORK/$own_jar" "$TEMP/$name"; continue 2; fi
         done
         ok=0

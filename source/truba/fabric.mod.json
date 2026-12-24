@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "truba",
+  "version": "1.0",
+  "name": "Подзорная труба",
+  "description": "Личный мод: труба на клавишу, даже если она лежит в рюкзаке, приближение колёсиком, мышь медленнее при сильном приближении.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["truba.Truba"] },
+  "mixins": ["truba.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "~26.4" },
+  "breaks": { "spyenh": "*" }
+}

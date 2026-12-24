@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "truba.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["AbstractClientPlayerMixin", "CameraMixin", "MouseHandlerMixin", "MultiPlayerGameModeMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
