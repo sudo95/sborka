@@ -37,25 +37,20 @@ FREE_KEYS = ("key_key.zhitel.", "key_key.truba.")  # never forced on friends: ev
 UA = {"User-Agent": "modpack-builder/1.0", "Content-Type": "application/json"}
 
 # Only these settings files are shared. Deliberately left out: voxelsprout (install id),
-# sodium-fingerprint (computer id), xaeropatreon, waypoints, accounts, servers other than SERVER.
+# sodium-fingerprint (computer id), waypoints, accounts, servers other than SERVER.
 CONFIGS = [
     "appleskin.json5", "dynamic_fps.json", "entityculling.json", "immediatelyfast.json", "iris.properties",
     "modmenu.json", "MouseTweaks.cfg", "nocroptrample.json", "sodium-extra-options.json", "sodium-options.json",
-    "sorted.json", "xaerohud.txt",
+    "peptics_atlas.json", "sorted.json",
     "jade/jade.json", "jade/sort-order.json", "jade/hide-blocks.json", "jade/hide-entities.json",
     "jade/hide-mob-effects.json",
     "sound_physics_remastered/occlusion.properties", "sound_physics_remastered/reflectivity.properties",
     "sound_physics_remastered/soundphysics.properties", "sound_physics_remastered/sound_rates.properties",
-    "xaero/minimap/client.cfg", "xaero/minimap/profiles/default.cfg",
-    "xaero/minimap/profiles/entity_radar_categories/default.cfg.json",
-    "xaero/minimap/profiles/info_display_config/default.cfg.txt",
-    "xaero/world-map/client.cfg", "xaero/world-map/profiles/default.cfg",
 ]
 SHADER = ["BSL_v10.1.10.zip.txt"]
 # Switched while playing, not settings of the pack: friends keep getting the value published before.
 STATE = {
-    "xaero/minimap/profiles/default.cfg": ["display_minimap"],
-    "xaero/world-map/client.cfg": ["cave_mode_start_y"],
+    "peptics_atlas.json": ["labelMode", "showStructures", "deathPoints"],  # buttons on the map itself
     "sorted.json": ["searchScope"],
 }
 # From options.txt: all key binds, plus these. Sound, mouse, FOV, language, FPS limit stay the player's own.

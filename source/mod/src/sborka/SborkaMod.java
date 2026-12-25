@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sborka.core.Pack;
 import sborka.core.Updater;
+import sborka.karta.Karta;
 
 public final class SborkaMod implements ClientModInitializer {
     static final Logger LOG = LoggerFactory.getLogger("sborka");
@@ -30,6 +31,7 @@ public final class SborkaMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Settings.load();
+        if (FabricLoader.getInstance().isModLoaded("peptics_atlas")) Karta.init();
         background(Background::open);
         background(() -> {
             try { last = UPDATER.lastResult(); } catch (IOException e) { LOG.warn("Не прочитан итог обновления", e); }
