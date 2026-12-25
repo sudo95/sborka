@@ -30,7 +30,7 @@ def build(repo, out, extra=()):
     api = next((GAME / "mods").glob("fabric-api-*.jar"))
     with zipfile.ZipFile(api) as z:
         for n in z.namelist():
-            if n.startswith("META-INF/jars/") and any(m in n for m in ("screen-api", "api-base", "lifecycle")):
+            if n.startswith("META-INF/jars/") and any(m in n for m in ("screen-api", "api-base", "lifecycle", "item-api")):
                 z.extract(n, work)
     atlas = [*(GAME / "mods").glob("peptics-atlas-map-*.jar"), *(HERE / "build/atlas").glob("*.jar")][:1]  # the map that Karta fills
     cp = [GAME / "versions/26.4.1/26.4.1.jar", *libraries(), *work.glob("META-INF/jars/*.jar"), *atlas]

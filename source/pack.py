@@ -41,7 +41,7 @@ UA = {"User-Agent": "modpack-builder/1.0", "Content-Type": "application/json"}
 CONFIGS = [
     "appleskin.json5", "dynamic_fps.json", "entityculling.json", "immediatelyfast.json", "iris.properties",
     "modmenu.json", "MouseTweaks.cfg", "nocroptrample.json", "sodium-extra-options.json", "sodium-options.json",
-    "peptics_atlas.json", "sorted.json",
+    "peptics_atlas.json", "shulkerboxtooltip.json5", "sorted.json",
     "jade/jade.json", "jade/sort-order.json", "jade/hide-blocks.json", "jade/hide-entities.json",
     "jade/hide-mob-effects.json",
     "sound_physics_remastered/occlusion.properties", "sound_physics_remastered/reflectivity.properties",

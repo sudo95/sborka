@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "sborka.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ScreenMixin", "TitleScreenMixin", "SplashManagerMixin"],
+  "client": ["ScreenMixin", "TitleScreenMixin", "SplashManagerMixin", "MapPainterMixin", "AtlasScreenMixin", "TextTooltipAccessor", "TooltipMixin"],
   "injectors": { "defaultRequire": 0 }
 }

@@ -31,6 +31,7 @@ public final class SborkaMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Settings.load();
+        Durability.init();
         if (FabricLoader.getInstance().isModLoaded("peptics_atlas")) Karta.init();
         background(Background::open);
         background(() -> {
