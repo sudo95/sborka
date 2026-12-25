@@ -49,6 +49,9 @@ public final class PackScreen extends Screen {
             body.addChild(Button.builder(Component.literal(about.getName() + "…"), b -> minecraft.gui.setScreen(mod.getEntrypoint().open(this)))
                     .tooltip(Tooltip.create(Component.literal(about.getDescription()))).width(WIDTH).build());
         }
+        if (FabricLoader.getInstance().isModLoaded("peptics_atlas") && minecraft.level != null && minecraft.getCurrentServer() != null)
+            body.addChild(Button.builder(Component.literal("Перенести старую карту…"), b -> minecraft.gui.setScreen(new MapScreen(this)))
+                    .tooltip(Tooltip.create(Component.literal("Если карта Xaero со старого сервера не перенеслась в атлас сама."))).width(WIDTH).build());
         Pack.Info news = SborkaMod.available();
         body.addChild(Button.builder(Component.literal(news == null ? "Обновления сборки" : "Вышло обновление: версия " + news.version),
                 b -> minecraft.gui.setScreen(new UpdateScreen(this))).width(WIDTH).build());

@@ -92,7 +92,8 @@ public final class Karta {
         Set<String> done = done(atlas.root, own);
         boolean mine = own != null && !done.contains("xaero:" + own);
         List<ClientLevel> levels = mine ? levels(c) : null;
-        boolean open = c.level.dimension() == Level.OVERWORLD; // only there Xaero's map can be compared with the world
+        ResourceKey<Level> in = c.level.dimension();
+        Dim dim = DIMS.stream().filter(d -> d.id.equals(in.identifier().toString())).findFirst().orElse(null);
         run(c, atlas, () -> {
             here.write(atlas.root);
             if (mine) move(c, atlas, game, null, Set.of(own), done, levels);
@@ -105,15 +106,49 @@ public final class Karta {
             }
             for (Path p : folders(maps)) { // and the maps of those who had no atlas at the old address yet
                 String key = "xaero:" + p.getFileName();
-                Path world = !open || !p.getFileName().toString().startsWith("Multiplayer_") || done.contains(key) || others.contains(key) ? null : XaeroMap.world(p.resolve("null"));
-                if (world == null || !XaeroMap.covers(world, x, z)) continue;
+                Path world = dim == null || !p.getFileName().toString().startsWith("Multiplayer_") || done.contains(key) || others.contains(key) ? null : XaeroMap.world(p.resolve(dim.map));
+                if (world == null) continue;
                 XaeroMap old = new XaeroMap(c.level, world);
+                if (!old.covers(x, z)) continue;
                 old.load(x, z, AROUND);
-                Ground.Match m = onGame(c, atlas, () -> c.level.dimension() == Level.OVERWORLD ? old.likeness(c.level, x, z, AROUND) : new Ground.Match(0, 0, 0));
+                Ground.Match m = onGame(c, atlas, () -> c.level.dimension() == in ? old.likeness(c.level, x, z, AROUND) : new Ground.Match(0, 0, 0));
                 if (answer(key, m)) move(c, atlas, game, null, Set.of(p.getFileName().toString()), done, onGame(c, atlas, () -> levels(c)));
             }
             return null;
         });
+    }
+
+    /** An old map that is not in the atlas of this server yet. */
+    public record Old(String folder, String address, long regions) {}
+
+    /** Null when there is no server or no atlas to move a map into. */
+    public static List<Old> left() {
+        WorldAtlas atlas = AtlasClient.atlas();
+        ServerData server = Minecraft.getInstance().getCurrentServer();
+        if (atlas == null || server == null || server.isRealm()) return null;
+        List<Old> out = new ArrayList<>();
+        try {
+            Path game = FabricLoader.getInstance().getGameDir(), maps = game.resolve("xaero/world-map");
+            Set<String> done = done(atlas.root, name(folder(maps, server.ip), folder(game.resolve("xaero/minimap"), server.ip)));
+            for (Path p : folders(maps)) {
+                String n = p.getFileName().toString();
+                if (!n.startsWith("Multiplayer_") || done.contains("xaero:" + n)) continue;
+                try (Stream<Path> s = Files.walk(p)) { out.add(new Old(n, n.substring("Multiplayer_".length()).replace("%us%", "_"), s.filter(f -> f.toString().endsWith(".zip") && !f.toString().contains("cache")).count())); }
+            }
+        } catch (IOException e) { LOG.warn("Не прочитана папка старых карт", e); }
+        out.removeIf(o -> o.regions == 0);
+        return out;
+    }
+
+    /** The player knows better: moves an old map without comparing it with the world. */
+    public static void move(String folder) {
+        Minecraft c = Minecraft.getInstance();
+        WorldAtlas atlas = AtlasClient.atlas();
+        if (atlas == null || c.level == null) return;
+        if (busy) { toast(c, "Карта уже переносится", "Подожди немного, играть можно"); return; }
+        Path game = FabricLoader.getInstance().getGameDir();
+        failed = null;
+        run(c, atlas, () -> { move(c, atlas, game, null, Set.of(folder), done(atlas.root, null), onGame(c, atlas, () -> levels(c))); return null; });
     }
 
     private static boolean answer(String key, Ground.Match m) {

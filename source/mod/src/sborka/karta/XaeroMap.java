@@ -136,7 +136,7 @@ final class XaeroMap {
     }
 
     /** Whether a place near these chunk coordinates is on the old map at all. */
-    static boolean covers(Path world, int cx, int cz) { return Files.exists(world.resolve((cx >> 5) + "_" + (cz >> 5) + ".zip")); }
+    boolean covers(int cx, int cz) { return layers.stream().anyMatch(l -> Files.exists(l.resolve((cx >> 5) + "_" + (cz >> 5) + ".zip"))); }
 
     /** Reads the saved chunks around a place, so that likeness() has them at hand. */
     void load(int cx, int cz, int radius) {
@@ -164,8 +164,9 @@ final class XaeroMap {
         return new Ground.Match(n, all == 0 ? 0 : (float) same / all, all == 0 ? 0 : (float) aside / all);
     }
 
-    private static boolean same(Tile t, int i, LevelChunk k) {
+    private boolean same(Tile t, int i, LevelChunk k) {
         int x = i & 15, z = i >> 4;
+        if (roof) return k.getBlockState(new BlockPos(x, t.height[i], z)).is(t.block[i].getBlock()) && !k.getBlockState(new BlockPos(x, t.height[i] + 1, z)).isSolidRender(); // a floor with space above it
         return Math.abs(k.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - t.top[i]) <= 2
                 && k.getBlockState(new BlockPos(x, t.height[i], z)).is(t.block[i].getBlock());
     }

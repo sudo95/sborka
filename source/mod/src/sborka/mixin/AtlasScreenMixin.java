@@ -15,7 +15,9 @@ import sborka.karta.Night;
 @Mixin(value = AtlasScreen.class, remap = false)
 abstract class AtlasScreenMixin {
     @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lcom/peptic/atlas/gui/Ui;blit(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void sborka$book(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) { Ui.blit(graphics, sprite, x, y, width, height, Night.PAPER); }
+    private void sborka$book(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
+        if (!sprite.equals(Ui.GUTTER)) Ui.blit(graphics, sprite, x, y, width, height, Night.PAPER); // without the dark fold across the middle of the map
+    }
 
     @ModifyConstant(method = {"drawFooter", "extractRenderState"}, constant = @Constant(intValue = -8756664))
     private int sborka$ink(int brown) { return Night.INK; }

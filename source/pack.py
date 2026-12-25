@@ -52,7 +52,10 @@ SHADER = ["BSL_v10.1.10.zip.txt"]
 STATE = {
     "peptics_atlas.json": ["labelMode", "showStructures", "deathPoints", "zoomStep"],  # buttons on the map itself
     "sorted.json": ["searchScope"],
+    "sodium-options.json": ["has_seen_donation_prompt"],
 }
+# Decided for the pack, whatever the game folder has at the moment.
+FIXED = {"sorted.json": {"glanceInventoryShulkers": False}}  # no item on the lid of a shulker box
 # From options.txt: all key binds, plus these. Sound, mouse, FOV, language, FPS limit stay the player's own.
 GRAPHICS = [
     "ao", "biomeBlendRadius", "chunkSectionFadeInTime", "cutoutLeaves", "entityDistanceScaling", "entityShadows",
@@ -94,6 +97,10 @@ def published():
 
 def steady(name, data, before):
     """The settings file without what changes by itself while playing."""
+    for key, value in FIXED.get(name, {}).items():
+        data, n = re.subn(rb'("' + key.encode() + rb'"\s*:\s*)[^,\r\n}]+', lambda m: m[1] + json.dumps(value).encode(), data)
+        if n != 1:
+            sys.exit(f"{name}: {key} not found once")
     if before is None:
         return data
     for key in STATE.get(name, []):
