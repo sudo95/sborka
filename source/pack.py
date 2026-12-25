@@ -50,7 +50,7 @@ CONFIGS = [
 SHADER = ["BSL_v10.1.10.zip.txt"]
 # Switched while playing, not settings of the pack: friends keep getting the value published before.
 STATE = {
-    "peptics_atlas.json": ["labelMode", "showStructures", "deathPoints"],  # buttons on the map itself
+    "peptics_atlas.json": ["labelMode", "showStructures", "deathPoints", "zoomStep"],  # buttons on the map itself
     "sorted.json": ["searchScope"],
 }
 # From options.txt: all key binds, plus these. Sound, mouse, FOV, language, FPS limit stay the player's own.
